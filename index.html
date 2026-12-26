@@ -25,7 +25,16 @@
   f.setAttribute('credentialless', '');
   f.setAttribute('allow', 'clipboard-write');
   f.title = 'INCAROSA · Gestión de Obligaciones';
-  f.src = APP + location.search;
+  // El pase del correo entra sin contraseña: se quita de la dirección para que no quede en el
+  // historial de un computador compartido. Al recargar esta misma pestaña sigue sirviendo.
+  var q = location.search;
+  try {
+    var nav = performance.getEntriesByType('navigation')[0];
+    if (q) { sessionStorage.setItem('q', q); history.replaceState(null, '', location.pathname); }
+    else if (nav && nav.type === 'reload') q = sessionStorage.getItem('q') || '';
+    else sessionStorage.removeItem('q');
+  } catch (e) { /* sin almacenamiento: funciona como antes */ }
+  f.src = APP + q;
   f.onload = function(){ var c = document.getElementById('cargando'); if (c) c.remove(); };
   document.body.appendChild(f);
 </script>
