@@ -59,11 +59,12 @@
     else sessionStorage.removeItem('q');
   } catch (e) { /* sin almacenamiento: funciona como antes */ }
   f.src = APP + q;
-  // La silueta tapa el blanco de Google y se quita apenas la app avisa que ya se ve (JsArranque.html) o,
-  // si no avisa (una página de error de Google), cuando termina de cargar.
+  // La silueta tapa el blanco de Google y se quita apenas la app avisa que ya se ve (JsArranque.html).
+  // El marco termina de cargar unos 0,3 s ANTES de que la app se vea: por eso su onload no la quita,
+  // solo da 3 s de plazo por si nadie avisa (una página de error de Google).
   function lista(){ var c = document.getElementById('cargando'); if (!c || c.className) return; c.className = 'fuera'; setTimeout(function(){ c.remove(); }, 200); }
   window.addEventListener('message', function(e){ if (e.data === 'incarosa-lista') lista(); });
-  f.onload = lista;
+  f.onload = function(){ setTimeout(lista, 3000); };
   document.body.appendChild(f);
 </script>
 </body>
